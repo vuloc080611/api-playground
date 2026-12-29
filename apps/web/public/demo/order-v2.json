@@ -1,0 +1,25 @@
+{
+  "id": "1042",
+  "orderCode": "ORD-2026-1042",
+  "status": "CONFIRMED",
+  "active": true,
+  "currency": "USD",
+  "totalAmount": 154.5,
+  "customer": {
+    "id": 77,
+    "name": "Minh Nguyen",
+    "role": "PREMIUM"
+  },
+  "items": [
+    {
+      "sku": "KB-MECH-75",
+      "quantity": 1,
+      "unitPrice": 139.5
+    },
+    {
+      "sku": "WRIST-REST-01",
+      "quantity": 1,
+      "unitPrice": 15
+    }
+  ]
+}

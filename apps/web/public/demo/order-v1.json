@@ -1,0 +1,20 @@
+{
+  "id": 1042,
+  "orderCode": "ORD-2026-1042",
+  "status": "PENDING",
+  "currency": "USD",
+  "totalAmount": 129.5,
+  "discount": 10,
+  "customer": {
+    "id": 77,
+    "name": "Minh Nguyen",
+    "role": "USER"
+  },
+  "items": [
+    {
+      "sku": "KB-MECH-75",
+      "quantity": 1,
+      "unitPrice": 139.5
+    }
+  ]
+}
