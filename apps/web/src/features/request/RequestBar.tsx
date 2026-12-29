@@ -1,4 +1,4 @@
-import { Send } from "lucide-react";
+import { Send, Square } from "lucide-react";
 import { HTTP_METHODS } from "@api-playground/core";
 import type { HttpMethod } from "@api-playground/core";
 
@@ -18,6 +18,7 @@ interface RequestBarProps {
   onMethodChange: (method: HttpMethod) => void;
   onUrlChange: (url: string) => void;
   onSend: () => void;
+  onCancel?: () => void;
   isSending?: boolean;
 }
 
@@ -27,6 +28,7 @@ export function RequestBar({
   onMethodChange,
   onUrlChange,
   onSend,
+  onCancel,
   isSending = false,
 }: RequestBarProps) {
   const canSend = url.trim().length > 0 && !isSending;
@@ -68,14 +70,25 @@ export function RequestBar({
         />
       </div>
 
-      <button
-        type="submit"
-        disabled={!canSend}
-        className="h-10 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500 text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed shrink-0"
-      >
-        <Send className="w-3.5 h-3.5" />
-        <span>{isSending ? "Sending…" : "Send"}</span>
-      </button>
+      {isSending && onCancel ? (
+        <button
+          type="button"
+          onClick={onCancel}
+          className="h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
+        >
+          <Square className="w-3.5 h-3.5 fill-current" />
+          <span>Cancel</span>
+        </button>
+      ) : (
+        <button
+          type="submit"
+          disabled={!canSend}
+          className="h-10 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500 text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed shrink-0"
+        >
+          <Send className="w-3.5 h-3.5" />
+          <span>Send</span>
+        </button>
+      )}
     </form>
   );
 }

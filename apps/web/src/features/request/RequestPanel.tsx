@@ -7,9 +7,10 @@ import { AuthEditor } from "./AuthEditor";
 
 interface RequestPanelProps {
   onSend: () => void;
+  onCancel: () => void;
 }
 
-export function RequestPanel({ onSend }: RequestPanelProps) {
+export function RequestPanel({ onSend, onCancel }: RequestPanelProps) {
   const activeTab = useWorkspaceStore((s) => s.tabs[s.activeTabId]);
   const setMethod = useWorkspaceStore((s) => s.setMethod);
   const setUrl = useWorkspaceStore((s) => s.setUrl);
@@ -59,6 +60,7 @@ export function RequestPanel({ onSend }: RequestPanelProps) {
         onMethodChange={setMethod}
         onUrlChange={setUrl}
         onSend={onSend}
+        onCancel={onCancel}
         isSending={runStatus === "sending"}
       />
 

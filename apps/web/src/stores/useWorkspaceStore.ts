@@ -92,6 +92,11 @@ interface WorkspaceState {
   setSecret: (secretRef: string, value: string) => void;
   clearSecret: (secretRef: string) => void;
 
+  // Execution lifecycle actions (per-tab runId race protection)
+  startRun: (tabId: string, runId: string) => void;
+  finishRun: (tabId: string, runId: string, outcome: ExecutionOutcome) => void;
+  loadSampleRequest: (name: string, url: string) => void;
+
   // UI preferences
   toggleTheme: () => void;
   toggleSidebar: () => void;
@@ -281,6 +286,68 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
       const next = { ...state.secrets };
       delete next[secretRef];
       return { secrets: next };
+    }),
+
+  startRun: (tabId, runId) =>
+    set((state) => {
+      const tab = state.tabs[tabId];
+      if (!tab) return state;
+      return {
+        tabs: {
+          ...state.tabs,
+          [tabId]: {
+            ...tab,
+            runStatus: "sending",
+            activeRunId: runId,
+          },
+        },
+      };
+    }),
+
+  finishRun: (tabId, runId, outcome) =>
+    set((state) => {
+      const tab = state.tabs[tabId];
+      // Guard against stale/late responses from superseded runs
+      if (!tab || tab.activeRunId !== runId) return state;
+      const runStatus: RunStatus =
+        outcome.kind === "response"
+          ? "done"
+          : outcome.kind === "canceled"
+            ? "canceled"
+            : "error";
+      return {
+        tabs: {
+          ...state.tabs,
+          [tabId]: {
+            ...tab,
+            runStatus,
+            lastOutcome: outcome,
+          },
+        },
+      };
+    }),
+
+  loadSampleRequest: (name, url) =>
+    set((state) => {
+      const tab = state.tabs[state.activeTabId];
+      if (!tab) return state;
+      return {
+        tabs: {
+          ...state.tabs,
+          [tab.id]: {
+            ...tab,
+            isDirty: false,
+            request: {
+              ...tab.request,
+              name,
+              method: "GET",
+              url,
+              params: syncParamsFromUrl(url, []),
+              body: { kind: "none" },
+            },
+          },
+        },
+      };
     }),
 
   toggleTheme: () =>
